@@ -1,6 +1,6 @@
 # Workshop Check
 
-[中文](#中文) · [English](#english) · [演示图](preview-zh.jpg) · [Sample report](preview.jpg)
+[打开演示报告](https://321565.github.io/workshop-check/) · [Try the sample report](https://321565.github.io/workshop-check/#en) · [中文](#中文) · [English](#english)
 
 **昨晚还好好的模组，今天更新后多了什么？**  
 What did that Steam Workshop update change? Trace new files back to the mod they came from before you play.
@@ -15,11 +15,15 @@ Workshop Check 会把工坊编号、文件位置和变化放在一起。第一�
 
 ### 先试一下
 
+只想看看效果？[打开演示报告](https://321565.github.io/workshop-check/)，展开「全部变动」。里面有五处变化，四处需要留意。剩下的那一处是正常的翻译修改。页面只展示模拟文件，不会读取你的电脑。
+
+想用自己的电脑跑一遍，按这三步来。
+
 1. 在 GitHub 点 **Code → Download ZIP**，解压到工坊目录之外。需要 Python 3.10 或更新版本，无需安装第三方包。
 2. Windows 上双击 `start.pyw`。如果系统没有关联这个后缀，可以在解压目录运行 `py -3 start.pyw`。窗口需要 Tk。
 3. 点 **只看演示**，选一个文件夹放报告，再点 **打开报告**。演示只用临时创建的普通文本，不需要装 Steam。
 
-上图里有 5 个路径变了，只有 4 个需要先看。另一个是正常的翻译修改，展开「全部变动」就能找到。文件名、编号和内容都是演示用的，和真实作者无关。
+演示中的工坊编号和文件内容都是虚构的，和真实作者无关。
 
 ### 检查自己的模组
 
@@ -43,6 +47,8 @@ Workshop Check groups each finding by game, Workshop item and file path. On your
 ![Sample report with a new double extension and a separate file name match](preview.jpg)
 
 ### Try it without Steam
+
+[Open the sample report](https://321565.github.io/workshop-check/#en) and expand **All changes**. The online example only shows fictional files. It has no access to your game library.
 
 Download the ZIP from the **Code** menu and extract it outside your game library. Use Python 3.10 or later. The optional window uses Tk. There are no packages to install.
 
