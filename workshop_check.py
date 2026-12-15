@@ -62,9 +62,8 @@ def checked(path, *, file=False):
     return path
 
 
-def scope_of(value):
-    """Accept a library, steamapps, workshop, content, or a game/item below it."""
-    root = checked(absolute(value))
+def workshop_path(root):
+    """Map a folder name to a Workshop tree without accessing the drive."""
     is_id = lambda p: bool(DIGITS.fullmatch(p.name))
     if is_id(root) and is_id(root.parent) and root.parent.parent.name.lower() == "content":
         prefix = (root.parent.name, root.name)
@@ -75,12 +74,21 @@ def scope_of(value):
                   "steamapps": ("workshop", "content")}.get(root.name.lower())
         if suffix is None:
             suffix = ("steamapps", "workshop", "content")
+        root = root.joinpath(*suffix)
+        prefix = ()
+    return root, prefix
+
+
+def scope_of(value):
+    """Accept a library, steamapps, workshop, content, or a game/item below it."""
+    selected = checked(absolute(value))
+    root, prefix = workshop_path(selected)
+    if root != selected:
         try:
-            root = checked(root.joinpath(*suffix))
+            checked(root)
         except FileNotFoundError:
             raise CheckError("请选择 steamapps/workshop/content 或下面的游戏、模组编号目录。"
                              " Select Workshop content or a numbered game/item folder.") from None
-        prefix = ()
     key = hashlib.sha256(os.fsencode(os.path.normcase(str(root)))).hexdigest()
     return root, prefix, key
 
@@ -365,7 +373,12 @@ def save(data, destination, *, source=None, steam=None):
     target = absolute(destination)
     checked(target.parent)
     if source:
-        root, prefix, _ = scope_of(source)
+        if data.get("demo") is True:
+            # A disconnected game drive must not stop a sample report. Still
+            # reserve its entire Workshop tree when choosing the output folder.
+            root, prefix = workshop_path(absolute(source))
+        else:
+            root, prefix, _ = scope_of(source)
         content = root.parents[len(prefix) - 1] if prefix else root
         if target.is_relative_to(content) or target.is_relative_to(absolute(source)):
             raise CheckError("把报告放到扫描目录之外。Save reports outside the selected tree.")

@@ -167,6 +167,24 @@ class WorkshopTests(unittest.TestCase):
                 wc.save(d, dest, source=self.item)
         self.assertEqual(list(self.item.iterdir()), [self.one])
 
+    def test_demo_does_not_need_a_connected_game_drive(self):
+        # The desktop window may still show a missing library from a previous check.
+        offline = self.work / "offline" / "steamapps" / "workshop" / "content"
+        data = wc.demo()
+        report = wc.save(data, self.work / "example", source=offline)
+        self.assertTrue(report.is_file())
+        self.assertTrue(json.loads(report.with_name("snapshot.json").read_bytes())["demo"])
+        self.assertFalse(offline.exists())
+        with self.assertRaises((OSError, wc.CheckError)):
+            wc.scan(offline)
+        # A demo still cannot write to the user's Workshop tree, even if the
+        # item previously selected in the window is no longer installed.
+        removed = self.item.parent / "123456"
+        for selected in (self.item, removed):
+            with self.assertRaises(wc.CheckError):
+                wc.save(data, self.content / "no-report-here", source=selected)
+        self.assertFalse((self.content / "no-report-here").exists())
+
     def test_handle_and_path_times_may_differ_but_drift_is_rejected(self):
         actual = os.fstat
         def changed(offset):
